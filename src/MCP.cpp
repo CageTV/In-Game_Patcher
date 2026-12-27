@@ -348,9 +348,7 @@ namespace MCP {
         auto bosMgr = BOSIniManager::GetSingleton();
 
         std::string currentFile = bosMgr->GetFile();
-        if (currentFile.starts_with("Data//") || currentFile.starts_with("Data\\")) {
-            currentFile = currentFile.substr(5);
-        }
+        currentFile = std::filesystem::path(currentFile).filename().string();
         std::string fileText = TrStMCP::current_file + currentFile;
         ImGuiMCP::Text(fileText.c_str());
 
@@ -362,7 +360,8 @@ namespace MCP {
             filesScanned = true;
             swapFiles.clear();
 
-            for (const auto& entry : std::filesystem::directory_iterator("Data")) {
+            std::error_code ec;
+            for (const auto& entry : std::filesystem::directory_iterator(Utils::BosFolder(), ec)) {
                 if (entry.is_regular_file()) {
                     auto path = entry.path();
                     auto u8name = path.filename().u8string();
@@ -390,7 +389,7 @@ namespace MCP {
                 bool isSelected = (i == selectedFile);
                 if (ImGuiMCP::Selectable(swapFiles[i].c_str(), isSelected)) {
                     selectedFile = i;
-                    bosMgr->SetFile("Data//" + swapFiles[i]);
+                    bosMgr->SetFile(Utils::BosFolder() + swapFiles[i]);
                 }
                 if (isSelected) {
                     ImGuiMCP::SetItemDefaultFocus();
@@ -415,7 +414,7 @@ namespace MCP {
             if (ImGuiMCP::Button(TrStMCP::create.c_str())) {
                 if (std::strlen(newFileBuf) > 0) {
                     std::string newFileName = std::string(newFileBuf) + "_SWAP.ini";
-                    std::string fullPath = "Data//" + newFileName;
+                    std::string fullPath = Utils::BosFolder() + newFileName;
 
                     if (Utils::CreateNewBOSFile(fullPath)) {
                         bosMgr->SetFile(fullPath);
@@ -591,7 +590,7 @@ namespace MCP {
         static bool scaned = false;
         static auto resolver = BOSConflictResolver::GetSingleton();
         if (ImGuiMCP::Button("Scan for Conflicts") || scaned == false) {
-            resolver->Scan("Data");
+            resolver->Scan(Utils::BosFolder());
             scaned = true;
         }
 
@@ -621,7 +620,7 @@ namespace MCP {
                                 for (auto& other : entries) {
                                     if (&other != &e) {
                                         resolver->CommentOut(other);
-                                        resolver->Scan("Data");
+                                        resolver->Scan(Utils::BosFolder());
                                     }
                                 }
                                 resolver->Apply(e);

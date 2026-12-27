@@ -31,4 +31,6 @@ The CommonLibVR that `CMakeLists.txt` builds against cannot read the version 5 A
 
 The header-only dependencies are the commits pinned in `cmake/ports` (clib-util, clib-utils-qtr, skse-mcp, skyprompt-api); the build expects their `include` folders (`ClibUtil`, `CLibUtilsQTR`, `SKSEMCP`, `SkyPrompt`) in one directory, which `ng.cmake` names in `_igp_deps`. I checked the two engine calls (Address Library ids 34456 and 77988) and the `PlayerCharacter` update slot (0xAD) against SkyrimSE.exe 1.7.104.
 
+Base Object Swapper 4 reads its `_SWAP.ini` files from `Data\BaseObjectSwapper` only. From 0.1.4.3 the plugin reads BOS's DLL version and saves, lists and checks its files there (in `Data` with BOS 3 or older), and copies an existing `Data\InGamePatcher_SWAP.ini` over the first time.
+
 The release zip contains only the DLL. Install In-Game Patcher from Nexus first and let the DLL overwrite its own.

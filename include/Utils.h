@@ -64,6 +64,8 @@ namespace Utils {
     OverridesData ParseOverrides(const std::string& str);
     std::string BuildOverrides(const OverridesData& data);
 
+    // "Data\\BaseObjectSwapper\\" with Base Object Swapper 4 or newer installed, "Data\\" with an older one.
+    const std::string& BosFolder();
     bool CreateNewBOSFile(const std::string& filePath);
     bool CreateNewKIDFile(const std::string& filePath);
 

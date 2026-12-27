@@ -132,6 +132,17 @@ namespace Utils {
         return dataHandler->LookupLoadedModByIndex(modIndex);
     }
 
+    const std::string& BosFolder() {
+        // Base Object Swapper 4 reads its _SWAP.ini files from Data\BaseObjectSwapper only; older versions from Data only.
+        static const std::string folder = [] {
+            const auto version = REL::GetFileVersion(L"Data\\SKSE\\Plugins\\po3_BaseObjectSwapper.dll");
+            const std::string result = version && (*version)[0] >= 4 ? "Data\\BaseObjectSwapper\\" : "Data\\";
+            logger::info("Base Object Swapper {}: _SWAP.ini files are in {}", version ? version->string() : "not found"s, result);
+            return result;
+        }();
+        return folder;
+    }
+
     bool CreateNewBOSFile(const std::string& filePath) {
         if (std::filesystem::exists(filePath)) {
             return false;  // don’t overwrite existing
